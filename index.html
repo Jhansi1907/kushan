@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kushan Marthelis</title>
+<meta name="claude:search" content="A scrolling 3D portfolio preview for chef Kushan Marthelis with a kitchen, coast, gallery, assembling dishes, venue rooms, awards and a dining table. Visitors scroll, rotate dishes and draft an enquiry.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141312;--fg:#f3eee2;--gold:#d8bd84;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:300 16px/1.55 Jost,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:pan-y}
+section{position:relative;min-height:100vh;display:flex;align-items:flex-end;padding:0 6vw 7vh;pointer-events:none}
+#dish{min-height:230vh}#dish>div{position:sticky;bottom:5vh}
+section>div{max-width:32rem;text-shadow:0 0 10px #000,0 0 4px #000}
+h1,h2{font-family:'Cormorant Garamond',serif;line-height:1.05;margin:0 0 .4rem}
+h1{font-size:clamp(3rem,10vw,6rem)}h2{font-size:clamp(2rem,6vw,3.4rem);color:var(--gold)}p{margin:.3rem 0}
+button,select,textarea,input{font:inherit;color:var(--fg);background:#141312cc;border:1px solid var(--gold);border-radius:3px;padding:.3rem .6rem;pointer-events:auto}
+textarea,input,select{width:100%;box-sizing:border-box;margin:.2rem 0}
+nav{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:8px}
+nav button{width:12px;height:12px;padding:0;border-radius:50%}nav .on{background:var(--gold)}
+</style></head><body>
+<canvas id="c"></canvas><nav id="nav"></nav>
+<section id="home"><div><h1>Kushan Marthelis</h1><p>International chef · Culinary entrepreneur · Founder</p><p>“Rooted in Sri Lanka. Refined by experience. Inspired by the world.”</p></div></section>
+<section id="galle"><div><h2>Where it all began</h2><p>Surfing, snorkelling, catching seafood and cooking outdoors in Galle. His grandmother and mother were his first teachers.</p></div></section>
+<section id="journey"><div><h2>The culinary journey</h2><p>From culinary college to Michelin-starred kitchens, and then his own company.</p></div></section>
+<section id="dish"><div><h2 id="dn"></h2><p id="di"></p><p id="list"></p><small>Scroll to assemble. Drag to rotate.</small></div></section>
+<section id="cacao"><div><h2>Cacao Catering and Events</h2><p>Food stations, live cooking, plated dining and elegant events.</p><small>Conceptual venue</small></div></section>
+<section id="kosher"><div><h2>Kosher catering</h2><p>Jewish culinary traditions, celebration dining and thoughtful hospitality.</p><small>Conceptual venue</small></div></section>
+<section id="no15"><div><h2>No.15 Event Space</h2><p>Private dining and celebrations. Capacity and address to be added.</p><small>Conceptual venue</small></div></section>
+<section id="awards"><div><h2>Recognition</h2><p id="aw">Choose an exhibit.</p><button data-a="0">Caterer of the Year</button> <button data-a="1">Medals</button> <button data-a="2">Press</button></div></section>
+<section id="contact"><div><h2>Let’s create something extraordinary.</h2><select id="ty"><option>Private dining</option><option>Event enquiry</option><option>Business collaboration</option><option>Media enquiry</option></select><input id="nm" placeholder="Your name"><textarea id="ms" rows="3" placeholder="Your message"></textarea><button id="send">Copy enquiry</button> <small id="st">Contact email to be added.</small></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),secs=[...document.querySelectorAll('section')];
+secs.forEach(s=>{const b=document.createElement('button');b.setAttribute('aria-label',s.id);b.onclick=()=>s.scrollIntoView({behavior:'smooth'});$('nav').appendChild(b)});
+$('send').onclick=()=>{const t=$('ty').value+'\nName: '+$('nm').value+'\n'+$('ms').value;const fail=()=>{$('ms').value=t;$('ms').select();$('st').textContent='Select the text and copy it.'};try{navigator.clipboard.writeText(t).then(()=>$('st').textContent='Copied. Nothing has been sent.',fail)}catch(e){fail()}};
+const AW=['London Caterer of the Year: Cacao Catering and Events. Year and certificate to be added.','Placeholder: culinary medals. Originals needed.','Placeholder: press coverage. Article links needed.'];
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>$('aw').textContent=AW[b.dataset.a]);
+let R;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true})}catch(e){return}
+const T=THREE,S=new T.Scene(),C=new T.PerspectiveCamera(50,1,.1,90),GAP=24,still=matchMedia('(prefers-reduced-motion: reduce)').matches,rnd=(a=1)=>(Math.random()-.5)*a;
+S.fog=new T.Fog(0x141312,12,30);S.background=new T.Color(0x141312);
+S.add(new T.HemisphereLight(0xfff0d8,0x221a14,.6));const sun=new T.DirectionalLight(0xffd9a0,.6);sun.position.set(3,6,4);S.add(sun);const lamp=new T.PointLight(0xffc27a,.9,18);S.add(lamp);
+const M=(c,r=.5,m=.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const gold=M(0xd8bd84,.25,.85),copper=M(0xb87333,.3,.85),white=M(0xf3eee2,.3),wood=M(0x4a2f22,.6),green=M(0x58743a,.8),glass=new T.MeshStandardMaterial({color:0xcfe8ff,transparent:true,opacity:.35,roughness:.05}),flame=new T.MeshBasicMaterial({color:0xffb347});
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+const box=(a,b,c)=>new T.BoxGeometry(a,b,c),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,32),ball=r=>new T.SphereGeometry(r,16,12),lathe=p=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),48);
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return new T.CanvasTexture(c)}
+const marble=new T.MeshStandardMaterial({roughness:.18,metalness:.3,map:tex(512,512,x=>{x.fillStyle='#211f1e';x.fillRect(0,0,512,512);for(let i=0;i<26;i++){x.strokeStyle='rgba(220,210,190,'+Math.random()*.25+')';x.beginPath();let a=Math.random()*512,b=0;x.moveTo(a,b);while(b<512){a+=rnd(60);b+=30;x.lineTo(a,b)}x.stroke()}})});
+const G=secs.map((s,i)=>{const g=new T.Group();g.position.z=-i*GAP;S.add(g);return g});
+const floor=g=>add(g,box(16,.1,14),marble,0,-2,0);
+const candle=(g,x,y,z)=>{add(g,cyl(.04,.04,.5),white,x,y+.25,z);add(g,ball(.06),flame,x,y+.57,z).scale.y=1.7};
+const table=(g,x,z,w,d)=>{add(g,box(w,.12,d),wood,x,-1,z);[-1,1].forEach(a=>[-1,1].forEach(b=>add(g,box(.1,1,.1),gold,x+a*(w/2-.2),-1.5,z+b*(d/2-.2))))};
+const plate=(g,x,y,z,s=1)=>{const m=add(g,lathe([[0,0],[.8,0],[1.1,.14],[1.15,.15],[.8,.04],[0,.03]]),white,x,y,z);m.scale.setScalar(s);return m};
+// kitchen
+let g=G[0];floor(g);add(g,box(9,.9,2.2),marble,0,-1.5,-1);
+[-3,-1.9,2.6].forEach((x,i)=>{add(g,cyl(.45,.4,.55+i*.1),copper,x,-.75,-1.3);const h=add(g,box(.8,.07,.1),copper,x+.7,-.6,-1.3);h.rotation.z=.15});
+plate(g,.4,-1.04,-.4,.7);for(let i=0;i<80;i++)add(g,new T.IcosahedronGeometry(.08,0),green,1.6+rnd(.8),-.95+rnd(.2),-.5+rnd(.6));
+for(let i=0;i<5;i++){add(g,cyl(.3,.25,.3),copper,-3+i*1.5,1.9,-2.5);add(g,cyl(.01,.01,1),gold,-3+i*1.5,2.5,-2.5)}
+const sp=new Float32Array(360).map((v,i)=>i%3==1?Math.random()*2:rnd(.8)),sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));const steam=new T.Points(sg,new T.PointsMaterial({size:.05,color:0xffffff,transparent:true,opacity:.25}));steam.position.set(-3,-.5,-1.3);g.add(steam);
+// coast
+g=G[1];add(g,box(18,.2,6),M(0xc9a06a,1),0,-2,2);const sea=add(g,new T.PlaneGeometry(30,16,60,40),M(0x1f7f93,.2,.5),0,-1.85,-8);sea.rotation.x=-Math.PI/2;
+add(g,ball(1.3),flame,4,1,-13);
+[-5,-3.8,4.6].forEach((x,k)=>{let px=x,py=-2;for(let i=0;i<9;i++){const s=add(g,cyl(.11,.14,.45),wood,px,py,-k%2);s.rotation.z=-i*.03*Math.sign(x);px+=i*.03*Math.sign(x);py+=.42}for(let i=0;i<8;i++){const l=new T.Group();l.position.set(px,py,-k%2);l.rotation.set(0,i*.785,0);g.add(l);const f=add(l,ball(1),green,.8,-.15,0);f.scale.set(.9,.04,.2);f.rotation.z=-.35}});
+[-1.5,2].forEach((x,i)=>{const b=add(g,ball(1),wood,x,-1.75,-2-i*2);b.scale.set(1.3,.25,.35);add(g,cyl(.03,.03,1.4),wood,x,-1,-2-i*2)});
+// gallery
+g=G[2];floor(g);['Childhood flavours','Culinary college','Classical European','Gordon Ramsay Group','Michelin kitchens','Chocolate craft','About 20 years','Cacao founded'].forEach((n,i)=>{const s=i%2?1:-1,z=3-Math.floor(i/2)*2.6,f=new T.Group();f.position.set(s*3,0,z);f.rotation.y=-s*.9;g.add(f);add(f,box(2.1,1.5,.1),gold);add(f,new T.PlaneGeometry(1.9,1.3),new T.MeshBasicMaterial({map:tex(380,260,x=>{x.fillStyle='#2b241e';x.fillRect(0,0,380,260);x.fillStyle='#f3eee2';x.textAlign='center';x.font='32px serif';x.fillText(n,190,130);x.font='18px sans-serif';x.fillText('Photo to follow',190,210)})}),0,0,.06)});
+// dishes
+g=G[3];floor(g);const dish=new T.Group();dish.position.y=-.4;g.add(dish);plate(dish,0,-.1,0,1.5);
+const D=[['Crispy rice with tuna tartare','Asian-inspired seasoning','Crispy rice:d9a441:b,Tuna:b8323c:s,Herbs:58743a:l'],['Seared tuna','Citrus ponzu, daikon and apple','Tuna:b8323c:b,Daikon:eee8d8:d,Apple:9fc24a:s,Ponzu:8a4b12:l'],['Blackened cod','Aromatic Asian flavours','Cod:2b1a12:b,Glaze:8a4b12:l,Greens:58743a:s'],['Saffron cod','Fondant potato, Champagne velouté','Potato:d9a441:d,Cod:f0b429:b,Velouté:efe3bd:l'],['Beef short ribs','Slow-cooked, Asian glaze','Short rib:4a1f14:b,Glaze:7a2e12:l,Spring onion:6fa03a:s'],['Za’atar lamb','Smoked aubergine','Aubergine:3d2440:d,Lamb:8e3b32:b,Za’atar:6b7a32:l'],['Sushi and sashimi','Modern presentation','Rice:f3eee2:d,Salmon:f07a4a:b,Tuna:b8323c:s,Wasabi:8ab84a:l'],['Tropical pineapple','Grilled, with citrus sorbet','Pineapple:e8b02c:d,Sorbet:f6d77a:s,Mint:3f8f4a:l']];
+let parts=[];const kinds={b:[()=>box(.45,.22,.32),3,.35],d:[()=>cyl(.3,.3,.14),3,.5],s:[()=>ball(.17),4,.75],l:[()=>ball(.06),24,.9]};
+function show(k){parts.forEach(p=>dish.remove(p.m));parts=[];const d=D[k],names=[];d[2].split(',').forEach((q,i)=>{const [n,c,t]=q.split(':'),[geo,num,rad]=kinds[t];names.push(n);for(let j=0;j<num;j++){const a=j/num*6.28+i,r=t=='l'?Math.random()*.95:rad,m=add(dish,geo(),M('#'+c,.45));if(t=='l')m.scale.y=.5;const h=new T.Vector3(Math.cos(a)*r,.08+i*.05,Math.sin(a)*r);m.rotation.y=-a;parts.push({m,h,o:1+i*.6})}});$('dn').textContent=d[0];$('di').textContent=d[1]+'. Ingredients: '+names.join(', ')}
+D.forEach((d,k)=>{const b=document.createElement('button');b.textContent=d[0].split(' with ')[0];b.onclick=()=>show(k);$('list').appendChild(b)});show(1);
+// cacao
+g=G[4];floor(g);[-3.2,0,3.2].forEach(x=>{table(g,x,-2,2.3,1.2);for(let i=0;i<3;i++){plate(g,x-.7+i*.7,-.93,-2,.25);add(g,ball(.1),[copper,green,gold][i],x-.7+i*.7,-.84,-2)}add(g,cyl(.05,.5,.4),copper,x,1.3,-2)});
+// kosher
+g=G[5];floor(g);table(g,0,-1.5,6,1.8);for(let i=0;i<5;i++){plate(g,-2.4+i*1.2,-.93,-.95,.35);add(g,cyl(.08,.04,.25),glass,-2+i*1.2,-.8,-1.3)}[-.3,.3].forEach(x=>{add(g,cyl(.04,.16,.35),gold,x,-.76,-1.8);candle(g,x,-.6,-1.8)});for(let i=0;i<6;i++)add(g,ball(.18),M(0xb5772e,.7),1.2+i*.2,-.82,-1.8+Math.sin(i*2)*.06);
+// no15
+g=G[6];floor(g);for(let k=0;k<3;k++){const r=.4+k*.35,y=2.2-k*.3;const t=add(g,new T.TorusGeometry(r,.03,8,48),gold,0,y,-2);t.rotation.x=1.571;for(let i=0;i<10+k*5;i++){const a=i/(10+k*5)*6.28;add(g,ball(.05),flame,Math.cos(a)*r,y-.12,-2+Math.sin(a)*r)}}
+[-3,0,3].forEach(x=>{add(g,cyl(.9,.9,.08),white,x,-1,-2);add(g,cyl(.08,.4,1),gold,x,-1.5,-2);candle(g,x,-.96,-2)});[-6,-3,3,6].forEach(x=>add(g,cyl(.25,.25,6),white,x,1,-5));
+// awards
+g=G[7];floor(g);const cups=[];[-2.6,0,2.6].forEach((x,i)=>{add(g,box(1,1.1,1),marble,x,-1.4,-1.5);const c=add(g,lathe([[0,0],[.35,0],[.35,.1],[.08,.18],[.08,.45],[.4,.7],[.5,1.2],[.44,1.2],[0,.75]]),gold,x,-.85,-1.5);if(i==1)c.scale.setScalar(1.25);c.userData.a=i;cups.push(c);add(g,box(1.2,1.8,1.2),glass,x,.05,-1.5).material=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.07})});
+// dining
+g=G[8];floor(g);table(g,0,-1.5,6.5,2);for(let i=0;i<4;i++){plate(g,-2.4+i*1.6,-.93,-1,.4);add(g,lathe([[0,0],[.12,0],[.015,.03],[.015,.22],[.13,.35],[.11,.5]]),glass,-1.9+i*1.6,-.94,-1.3)}[-1.6,0,1.6].forEach(x=>candle(g,x,-.94,-1.8));
+const sky=[0x1a1410,0xd9855a,0x17130f,0x0f0e0d,0x1c1714,0x1b1822,0x1d1512,0x100f0e,0x160e0b].map(c=>new T.Color(c));
+function size(){R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}size();addEventListener('resize',size);
+let dx=null,spin=0,cur=0;const ray=new T.Raycaster();
+$('c').onpointerdown=e=>{dx=e.clientX;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);const h=ray.intersectObjects(cups)[0];if(h)$('aw').textContent=AW[h.object.userData.a]};
+addEventListener('pointermove',e=>{if(dx!==null){spin+=(e.clientX-dx)*.012;dx=e.clientX}});addEventListener('pointerup',()=>dx=null);addEventListener('pointercancel',()=>dx=null);
+const cl=v=>Math.min(1,Math.max(0,v));
+function frame(ms){const t=still?0:ms/1000,h=innerHeight,b=secs.map(s=>s.getBoundingClientRect());let f=0;for(let i=0;i<b.length-1;i++)if(b[i].bottom<h*1.5)f=i+cl(1.5-b[i].bottom/h);
+cur=still?Math.round(f):cur+(f-cur)*.08;const i=Math.min(Math.floor(cur),sky.length-2);S.background.copy(sky[i]).lerp(sky[i+1],cur-i);S.fog.color.copy(S.background);
+const back=C.aspect<1?11:7,z=back-cur*GAP;C.position.set(still?0:Math.sin(cur*Math.PI)*1.5,1.2,z);C.lookAt(0,-.5,z-back);lamp.position.set(0,2.5,z-back+2);
+G.forEach((q,k)=>q.visible=Math.abs(k-cur)<1.6);
+const v=sea.geometry.attributes.position;for(let n=0;n<v.count;n++)v.setZ(n,Math.sin(v.getX(n)*.9+t*1.4)*.12+Math.cos(v.getY(n)*1.3+t)*.1);v.needsUpdate=true;
+steam.position.y=-.5+(t*.3)%.6;
+const build=still?1:cl((h*.5-b[3].top)/(b[3].height*.55));parts.forEach((p,n)=>{const u=1-build;p.m.position.set(p.h.x*(1+u*2),p.h.y+u*p.o,p.h.z*(1+u*2));p.m.rotation.x=u*(t+n)});dish.rotation.y=spin;dish.rotation.x=.15;
+[...$('nav').children].forEach((e,k)=>e.classList.toggle('on',k===Math.round(f)));R.render(S,C);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+})();
+</script></body></html>
